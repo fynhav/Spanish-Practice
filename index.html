@@ -6667,7 +6667,7 @@ function scCardShow(say){
 }
 function scSave(){ commit("scn") }
 // ---------- quiz ----------
-const SCQ={q:[],i:0,ok:0,first:0,ans:false,again:0,xp:null};
+const SCQ={q:[],i:0,ok:0,first:0,ans:false,again:0,xp:null,miss:[]};
 function scQuizStart(id,idx){
   const p=scP(id); SC.pack=p; let words;
   if(idx) words=idx.map(i=>p.words[i]);
@@ -6678,7 +6678,7 @@ function scQuizStart(id,idx){
     words=scShuf(due).concat(rest).slice(0,10);
   }
   SCQ.q=scShuf(words).map(w=>{const b=(scW(p,w)||{b:0}).b; return {w,t:b>=3?"type":b===2?"hear":"pick",tries:0}});
-  Object.assign(SCQ,{i:0,ok:0,first:0,ans:false,again:0,xp:null,n:SCQ.q.length}); scQShow();
+  Object.assign(SCQ,{i:0,ok:0,first:0,ans:false,again:0,xp:null,miss:[],n:SCQ.q.length}); scQShow();
 }
 function scOpts(p,w,n){
   const same=scShuf(p.words.filter(x=>x!==w&&x[7]===w[7]&&x[2]!==w[2])), other=scShuf(p.words.filter(x=>x!==w&&x[7]!==w[7]&&x[2]!==w[2]));
@@ -6707,6 +6707,7 @@ function scAnswer(v){
   if(q.t==="type"){ const a=scNorm(v); if(!a) return; const full=scNorm(w[0]), bare=full.replace(/^(el|la|las|los) /,""); ok=a===full||a===bare }
   else ok=q.o[v]===w;
   SCQ.ans=true; haptic(ok?10:25);
+  if(!ok&&!q.tries) SCQ.miss.push([w[0],q.t==="type"?String(v).trim():q.o[v][0]]);
   if(q.t==="type"){ const inp=$("scIn"); inp.disabled=true; inp.classList.add(ok?"sc-ok":"sc-no"); $("scChk").disabled=true }
   else $("drill").querySelectorAll(".sc-opt").forEach((b,i)=>{ b.disabled=true; if(q.o[i]===w) b.classList.add("sc-ok"); else if(i===v) b.classList.add("sc-no") });
   // grade the word
@@ -6725,9 +6726,9 @@ function scQEnd(){
   const learned=p.words.filter(w=>scKnown(p,w)).length, first=SCQ.first;
   const ids=new Set(SCQ.q.map(x=>x.w[0])).size;
   const xp=SCQ.xp||(SCQ.xp=xpAward([["Scenario words",first*2]]));
-  $("drill").innerHTML=`<div class="sc">${xpStrip(xp)}<div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${first}/${ids}</div><p class="sub">Right first time</p><p class="sc-nt" style="margin-top:8px">${learned} of ${p.words.length} words known in this scenario.</p></div></div>`;
+  $("drill").innerHTML=`<div class="sc">${xpStrip(xp)}<div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${first}/${ids}</div><p class="sub">Right first time</p><p class="sc-nt" style="margin-top:8px">${learned} of ${p.words.length} words known in this scenario.</p></div>${SCQ.miss.length?`<div class="vcard"><p class="label" style="margin:0 0 6px">Missed first time</p>${SCQ.miss.map(m=>`<p class="sc-nt" style="margin:0 0 4px"><b>${esc(m[0])}</b> · you chose “${esc(m[1])}”</p>`).join("")}</div>`:""}</div>`;
   $("actions").innerHTML=`<button type="button" class="ghost" id="scBk">Back</button><button type="button" class="grow" id="scAg">Another round</button>`;
-  $("scBk").onclick=()=>scOpen(p.id); $("scAg").onclick=()=>scQuizStart(p.id);
+  scTap($("scBk"),()=>scOpen(p.id)); scTap($("scAg"),()=>scQuizStart(p.id));
 }
 const scKnown=(p,w)=>{const x=scW(p,w); return !!x&&x.b>=3};
 // ---------- key phrases ----------
@@ -6778,7 +6779,7 @@ function scLEnd(){
   const xp=SCL.xp||(SCL.xp=xpAward([["Listening",SCL.ok*2]]));
   $("drill").innerHTML=`<div class="sc">${xpStrip(xp)}<div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${SCL.ok}/${SCL.n}</div><p class="sub">Understood first time</p><p class="sc-nt" style="margin-top:8px">${st.lh} of ${st.ln} guide phrases understood so far.</p></div></div>`;
   $("actions").innerHTML=`<button type="button" class="ghost" id="scBk">Back</button><button type="button" class="grow" id="scAg">Another round</button>`;
-  $("scBk").onclick=()=>scOpen(p.id); $("scAg").onclick=()=>scListen(p.id);
+  scTap($("scBk"),()=>scOpen(p.id)); scTap($("scAg"),()=>scListen(p.id));
 }
 // ---------- dialogue ----------
 const SCD={i:0,first:0,gaps:0,wrong:false};
@@ -6815,7 +6816,7 @@ function scDlgEnd(){
   const p=SC.pack, ps=scPS(p.id), total=p.dlg.filter(l=>l[3]).length; if(SCD.first>(ps.dlg||0)){ ps.dlg=SCD.first; scSave() }
   scBar(1,1); $("actions").innerHTML=`<button type="button" class="ghost" id="scBk">Back</button><button type="button" class="grow" id="scAg">Play again</button>`;
   $("drill").innerHTML=`<div class="sc"><div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${SCD.first}/${total}</div><p class="sub">Gaps right first time</p></div></div>`;
-  $("scBk").onclick=()=>scOpen(p.id); $("scAg").onclick=()=>scDialogue(p.id);
+  scTap($("scBk"),()=>scOpen(p.id)); scTap($("scAg"),()=>scDialogue(p.id));
 }
 // ---------- Talk ----------
 function scTalk(id,blind){
