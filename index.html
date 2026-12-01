@@ -6578,13 +6578,20 @@ function scChrome(){
 }
 function scBar(n,total){ const pr=$("progress"); pr.hidden=false; pr.style.setProperty("--cc","#B0562A"); pr.innerHTML=`<span class="p-v" style="flex:1"><i style="width:${total?Math.min(100,n/total*100):0}%"></i></span>` }
 function scBack(){
-  const s=screen;
-  if(s==="scn") (rootRet||renderMenu)();
+  const s=screen; SCRS=1;
+  if(s==="scn"){ SCRS=0; (rootRet||renderMenu)() }
   else if(s==="scp") renderScn();
   else if(s==="scc"&&SCC.back==="grid") scGrid(SC.pack.id);
   else if(SC.pack) scOpen(SC.pack.id); else renderScn();
 }
-function scBase(sc){ screen=sc; $("drill").onclick=null; $("fb").hidden=true; course=null; drillOn=false; chrome(); $("actions").innerHTML=""; $("drill").scrollTop=0 }
+// remember where each screen was scrolled, so Back lands on the same spot
+const SCY={}; let SCRS=0;
+function scBase(sc){
+  const d=$("drill"), prev=screen; if(prev&&/^sc/.test(prev)) SCY[prev]=d.scrollTop;
+  const y=SCRS&&SCY[sc]||0; SCRS=0;
+  screen=sc; d.onclick=null; $("fb").hidden=true; course=null; drillOn=false; chrome(); $("actions").innerHTML=""; d.scrollTop=0;
+  if(y){ const go=()=>{d.scrollTop=y}; requestAnimationFrame(go); setTimeout(go,60) }
+}
 const scEn=()=>`<button type="button" class="sc-chip" id="scEn" aria-pressed="${SC.en}">English ${SC.en?"on":"off"}</button>`;
 // ---------- hub ----------
 const SC_SOON=[["Airport and flying","plane"],["Bus, train and taxi","bus"],["Hairdresser and barber","scissors"],["At work","work"],["Hotel and Airbnb","hotel"],["Doctor and pharmacy","pill"],["Shopping for clothes","bag"],["Small talk and new friends","chat"]];
