@@ -6310,6 +6310,205 @@ const SCN_PACKS=[{
 }];
 
 
+Object.assign(SI,{
+ ear:'<path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.5-3 6.5a2.5 2.5 0 0 1-5 0M10.5 9a1.5 1.5 0 0 1 3 0"/>',
+ crampon:'<path d="M4 8h16l-1 5H5zM6 13v5M10 13v5M14 13v5M18 13v5"/>',
+ axe:'<path d="M12 6v15M4 10c1-3.5 5-5 8-4l8 4"/>',
+ harness:'<circle cx="12" cy="5" r="2"/><path d="M8 8h8M9 8l-1 6 3 1-3 6M15 8l1 6-3 1 3 6M10 12h4"/>',
+ helmet:'<path d="M4 15a8 8 0 0 1 16 0zM2.5 15h19M12 7v8"/>',
+ boot:'<path d="M8 3h6v7l5 3.5V19H5V3zM5 15.5h14"/>',
+ gaiter:'<path d="M8 3h8l-1 12H9zM9 6h6M9.5 10h5M6 15h12l1.5 5h-15z"/>',
+ glove:'<path d="M7 21v-5l-2-3a1.5 1.5 0 0 1 2.5-1.5L9 12V5.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6.5a1.5 1.5 0 0 1 3 0V16l-1 5zM7 18.5h10"/>',
+ beanie:'<path d="M5.5 15a6.5 6.5 0 0 1 13 0zM4 15h16v3.5H4zM12 8.5V6.5"/><circle cx="12" cy="5" r="1.5"/>',
+ glasses:'<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 14 5 8M20.5 14 19 8"/>',
+ headlamp:'<rect x="8" y="9" width="8" height="6" rx="2"/><path d="M12 12v.01M3 12h5M16 12h5M4 7l2 1.5M20 7l-2 1.5M12 4v2"/>',
+ backpack:'<path d="M8 6a4 4 0 0 1 8 0M6 8h12v12H6zM6 14h12M10 17h4"/>',
+ rope:'<path d="M4 8c0-2 3-3 8-3s8 1 8 3-3 3-8 3-8-1-8-3zM4 8v8c0 2 3 3 8 3s8-1 8-3V8M4 12c0 2 3 3 8 3s8-1 8-3"/>',
+ jacket:'<path d="M9 3 4 6v9l3 1v5h10v-5l3-1V6l-5-3c-.5 1.5-1.5 2.5-3 2.5S9.5 4.5 9 3zM12 5.5V21M7 11h10M7 15.5h10"/>',
+ mountain:'<path d="M2.5 20 9.5 6l4.5 8 2-3 5.5 9zM9.5 6l-2 4 2-1 2 3"/>',
+ flag:'<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>',
+ glacier:'<path d="M3 15c3-1 4-6 7-6s4 4 7 4c1.5 0 3-1 4-2v10H3zM8 21v-3M13 21v-4"/>',
+ snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+ crack:'<path d="M3 7h6l2 4-2 3 3 3-1 4M21 7h-4"/>',
+ tent:'<path d="M2.5 20 12 5l9.5 15zM12 5v15M9 20l3-6 3 6"/>',
+ hut:'<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+ slope:'<path d="M3 20 21 6M3 20h18M12 20c0-2-1-3.5-2.5-4.5"/>',
+ wind:'<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',
+ warn:'<path d="M12 3 2.5 20h19zM12 10v4.5M12 17.2v.01"/>',
+ sick:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9.5l2 2M10.5 9.5l-2 2M13.5 9.5l2 2M15.5 9.5l-2 2M9 16.5c1.5-1.5 4.5-1.5 6 0"/>',
+ head:'<circle cx="12" cy="9" r="5"/><path d="M6 21c0-4 2.5-6 6-6s6 2 6 6M9.5 9l1.5-2 1.5 2 1.5-2"/>',
+ spiral:'<path d="M12 12c0-1.5 2-1.5 2 0s-3 2.5-4 0 1-5 4-5 6 3 5 7-5 6-8 5-5-5-4-8"/>',
+ nausea:'<path d="M5 8c3-2 3 2 7 0s4 2 7 0M5 13c3-2 3 2 7 0s4 2 7 0M5 18c3-2 3 2 7 0s4 2 7 0"/>',
+ battery:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6 11v3"/>',
+ thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8"/>',
+ alt:'<path d="M6 8l6-5 6 5M6 16l6 5 6-5M12 3v18"/>',
+ up:'<path d="M12 20V5M6 11l6-6 6 6"/>',
+ down:'<path d="M12 4v15M6 13l6 6 6-6"/>',
+ feet:'<ellipse cx="8" cy="9" rx="3" ry="5"/><circle cx="8" cy="18.5" r="1.6"/><ellipse cx="16.5" cy="7" rx="3" ry="5"/><circle cx="16.5" cy="16.5" r="1.6"/>',
+ forward:'<path d="M4 12h14M12 5l7 7-7 7"/>',
+ stop:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7zM8 12h8"/>',
+ hourglass:'<path d="M7 3h10M7 21h10M8 3c0 5 4 6 4 9s-4 4-4 9M16 3c0 5-4 6-4 9s4 4 4 9"/>',
+ rest:'<path d="M4 11h16v4H4zM6 15v5M18 15v5M6 11V6h12v5"/>',
+ lungs:'<path d="M12 4v10M12 14c-1 0-3 .5-3 3v2c0 1-1 1.5-2.5 1.5S3 19.5 3 17.5C3 12 5 8 8 8c1.5 0 3 1.5 4 3M12 14c1 0 3 .5 3 3v2c0 1 1 1.5 2.5 1.5S21 19.5 21 17.5C21 12 19 8 16 8c-1.5 0-3 1.5-4 3"/>',
+ bottle:'<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3zM8 13h8"/>',
+ apple:'<path d="M12 7c-3-2-7 0-7 5 0 4 3 8 5 8 1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-5-4-7-7-5zM12 7c0-2 1-3 3-4"/>',
+ grab:'<path d="M7 11V8a1.5 1.5 0 0 1 3 0v-1.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V15c0 3-2 6-6 6-3 0-5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5z"/>',
+ pull:'<path d="M3 12h14M7 7l-4 5 4 5M21 7v10"/>',
+ plant:'<path d="M12 3v12M7.5 11 12 15.5l4.5-4.5M4 20h16"/>',
+ step:'<ellipse cx="12" cy="9" rx="4" ry="5.5"/><circle cx="12" cy="19" r="2"/>',
+ hurry:'<path d="M4 6l6 6-6 6M13 6l6 6-6 6"/>',
+ dress:'<path d="M8 3 4 6l2 3 2-1v12h8V8l2 1 2-3-4-3c-1 2-2.5 3-4 3S9 5 8 3z"/>',
+ stars:'<path d="M12 3l1.5 4 4 1.5-4 1.5L12 14l-1.5-4L6.5 8.5 10.5 7zM18 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+ sunrise:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M5.5 9.5l2 2M18.5 9.5l-2 2"/>',
+ exit:'<path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H9"/>',
+ pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 18z"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'
+});
+SCN_PACKS.unshift({
+ id:"huayna", t:"Huayna Potosí", en:"Understanding your mountain guide", ic:"mountain", lv:"A2", lgroups:[0,1,2,3], role:"the climber",
+ note:"Guides in the Bolivian highlands often have Aymara or Quechua as a first language, so expect short, direct commands and little small talk. “Ya” means “OK, got it”, and “pues” is often added at the end (“vamos, pues”). Soroche is the everyday word for altitude sickness. If you don’t understand, say “Más despacio, por favor” or “¿Puedes repetir?”, and always tell the guide about a headache, dizziness, nausea or numb fingers at once. Times on the trip page are approximate and depend on weather and the group’s pace.",
+ groups:["Gear","On the mountain","How you feel","Verbs you will hear","Time and plan"],
+ words:[
+ ["los crampones","the crampons","crampon","Ponte los crampones antes del glaciar.","Put your crampons on before the glacier.",0,"Spiked frames strapped to the boots",0],
+ ["el piolet","the ice axe","axe","Clava el piolet en la nieve.","Plant the ice axe in the snow.",0,"",0],
+ ["el arnés","the harness","harness","Ajusta bien el arnés.","Adjust the harness well.",0,"",0],
+ ["el casco","the helmet","helmet","Ponte el casco, por favor.","Put your helmet on, please.",1,"",0],
+ ["las botas","the boots","boot","Estas botas son de plástico y abrigan mucho.","These boots are plastic and keep you very warm.",1,"",0],
+ ["las polainas","the gaiters","gaiter","Ponte las polainas sobre las botas.","Put the gaiters over the boots.",0,"",0],
+ ["los guantes","the gloves","glove","Lleva dos pares de guantes.","Bring two pairs of gloves.",1,"",0],
+ ["el gorro","the warm hat; the beanie","beanie","Hace frío, ponte el gorro.","It’s cold, put your hat on.",1,"",0],
+ ["las gafas de sol","the sunglasses","glasses","Ponte las gafas, el sol en la nieve es fuerte.","Put your sunglasses on, the sun on snow is strong.",0,"",0],
+ ["la linterna frontal","the headlamp","headlamp","Revisa las pilas de la linterna frontal.","Check the headlamp’s batteries.",0,"",0],
+ ["la mochila","the backpack","backpack","Deja la mochila grande en el refugio.","Leave the big backpack at the hut.",1,"",0],
+ ["la cuerda","the rope","rope","Agarra la cuerda y no te sueltes.","Hold the rope and don’t let go.",0,"",0],
+ ["la chaqueta de plumas","the down jacket","jacket","Abrígate con la chaqueta de plumas.","Wrap up in the down jacket.",0,"",0],
+ ["la montaña","the mountain","mountain","Esta montaña mide más de seis mil metros.","This mountain is more than six thousand metres tall.",1,"",1],
+ ["la cumbre","the summit","flag","Falta poco para la cumbre.","It’s not far to the summit.",0,"la cima is also used",1],
+ ["el glaciar","the glacier","glacier","Practicamos en el glaciar por la tarde.","We practise on the glacier in the afternoon.",0,"",1],
+ ["la nieve","the snow","snow","La nieve está dura y resbala.","The snow is hard and slippery.",1,"",1],
+ ["la grieta","the crevasse","crack","Cuidado con la grieta.","Careful of the crevasse.",0,"",1],
+ ["el campamento","the camp","tent","El campamento base está a cuatro mil setecientos metros.","Base camp is at 4,700 metres.",0,"Also “campo base” and “campo alto” (high camp)",1],
+ ["el refugio","the mountain hut","hut","Cenamos temprano en el refugio.","We eat dinner early at the hut.",0,"",1],
+ ["la pendiente","the slope","slope","La pendiente es fuerte; ve despacio.","The slope is steep; go slowly.",0,"",1],
+ ["el viento","the wind","wind","Arriba hay mucho viento.","There’s a lot of wind up there.",1,"",1],
+ ["el peligro","the danger","warn","Aquí hay peligro; no te separes del grupo.","There’s danger here; don’t move away from the group.",0,"",1],
+ ["el soroche","altitude sickness","sick","Es normal sentir soroche a esta altura.","It’s normal to feel altitude sickness at this height.",0,"Andean word; also “el mal de altura”",2],
+ ["el dolor de cabeza","the headache","head","Si te duele la cabeza, avísame.","If you get a headache, tell me.",1,"",2],
+ ["el mareo","the dizziness","spiral","Si sientes mareo, siéntate.","If you feel dizzy, sit down.",0,"",2],
+ ["las náuseas","the nausea","nausea","¿Tienes náuseas o ganas de vomitar?","Do you feel nauseous or want to vomit?",0,"",2],
+ ["el cansancio","the tiredness","battery","El cansancio es normal, pero avísame.","Tiredness is normal, but tell me.",0,"",2],
+ ["el frío","the cold","thermo","Arriba hace mucho frío.","It’s very cold up there.",1,"",2],
+ ["la sed","the thirst","water","Si tienes sed, bebe un poco.","If you’re thirsty, drink a little.",1,"tener sed = to be thirsty",2],
+ ["el mate de coca","the coca-leaf tea","coffee","Toma un mate de coca para entrar en calor.","Have a coca tea to warm up.",0,"Common in Bolivia; served at the huts",2],
+ ["la altura","the altitude; the height","alt","Con la altura hay que ir despacio.","At altitude you have to go slowly.",0,"",2],
+ ["subir","to go up; to climb","up","Sube despacio, sin correr.","Go up slowly, don’t run.",1,"",3],
+ ["bajar","to go down","down","Tenemos que bajar ya.","We have to go down now.",1,"",3],
+ ["caminar","to walk","feet","Camina detrás de mí.","Walk behind me.",1,"",3],
+ ["seguir","to follow; to continue","forward","Sigue mis pasos.","Follow my steps.",1,"",3],
+ ["parar","to stop","stop","¡Para! Espera aquí.","Stop! Wait here.",1,"",3],
+ ["esperar","to wait","hourglass","Espera un momento.","Wait a moment.",1,"",3],
+ ["descansar","to rest","rest","Descansamos cinco minutos.","We rest for five minutes.",1,"",3],
+ ["respirar","to breathe","lungs","Respira hondo y despacio.","Breathe deeply and slowly.",1,"",3],
+ ["beber","to drink","bottle","Bebe agua poco a poco.","Drink water little by little.",1,"tomar is also used",3],
+ ["comer","to eat","apple","Come algo, aunque no tengas hambre.","Eat something, even if you’re not hungry.",1,"",3],
+ ["agarrar","to grab; to hold","grab","Agarra la cuerda con las dos manos.","Hold the rope with both hands.",0,"",3],
+ ["tirar","to pull","pull","No tires de la cuerda.","Don’t pull on the rope.",0,"",3],
+ ["clavar","to plant; to stick in","plant","Clava el piolet con fuerza.","Plant the ice axe firmly.",0,"",3],
+ ["pisar","to step on","step","Pisa donde piso yo.","Step where I step.",0,"",3],
+ ["apurarse","to hurry","hurry","Apúrate, que se hace tarde.","Hurry up, it’s getting late.",0,"Latin American; “darse prisa” in Spain",3],
+ ["abrigarse","to wrap up warm","dress","Abrígate bien, que hace frío.","Wrap up well, it’s cold.",0,"",3],
+ ["la madrugada","the early hours","stars","Nos levantamos de madrugada.","We get up in the early hours.",0,"",4],
+ ["el amanecer","the sunrise; dawn","sunrise","Llegamos a la cumbre al amanecer.","We reach the summit at sunrise.",0,"",4],
+ ["el desayuno","breakfast","bread","El desayuno es a las doce y media de la noche.","Breakfast is at half past midnight.",1,"",4],
+ ["la cena","dinner","soup","La cena es temprano, a las cinco.","Dinner is early, at five.",1,"",4],
+ ["la salida","the departure; the start","exit","La salida es a la una de la madrugada.","We start at one in the early morning.",0,"",4],
+ ["el descanso","the break","pause","Hacemos un descanso corto.","We take a short break.",0,"",4],
+ ["el clima","the weather","cloud","Si el clima está malo, no subimos.","If the weather is bad, we don’t go up.",0,"el tiempo also means weather",4],
+ ["la hora","the hour; the time","clock","Ya es hora de salir.","It’s time to leave now.",1,"",4]
+ ],
+ pgroups:["On the glacier","Altitude and health","Gear and getting ready","Plan and time","Your replies"],
+ phr:[
+ ["¡Cuidado!","Careful! Watch out!",1,0],
+ ["Pisa donde piso yo.","Step where I step.",0,0],
+ ["Camina despacio, con pasos cortos.","Walk slowly, with short steps.",0,0],
+ ["Clava el piolet con fuerza.","Plant the ice axe firmly.",0,0],
+ ["Agarra la cuerda y no te sueltes.","Hold the rope and don’t let go.",0,0],
+ ["Mantén la cuerda tensa.","Keep the rope taut.",0,0],
+ ["Sigue mis pasos.","Follow my steps.",0,0],
+ ["¡Para! Espera aquí.","Stop! Wait here.",1,0],
+ ["Cuidado con la grieta.","Careful of the crevasse.",0,0],
+ ["Mira dónde pisas.","Watch where you step.",0,0],
+ ["Apúrate, que se hace tarde.","Hurry up, it’s getting late.",0,0],
+ ["Con calma, sin apuro.","Calmly, no rush.",0,0],
+ ["¿Cómo te sientes?","How do you feel?",1,1],
+ ["¿Te duele la cabeza?","Does your head hurt?",1,1],
+ ["¿Tienes mareo o ganas de vomitar?","Are you dizzy, or do you feel like vomiting?",0,1],
+ ["Respira hondo y despacio.","Breathe deeply and slowly.",1,1],
+ ["Toma agua, poco a poco.","Drink water, little by little.",1,1],
+ ["Tienes que comer algo, aunque no tengas hambre.","You have to eat something, even if you’re not hungry.",0,1],
+ ["Si te sientes mal, dímelo enseguida.","If you feel unwell, tell me right away.",0,1],
+ ["Es normal sentir soroche aquí.","It’s normal to feel altitude sickness here.",0,1],
+ ["Es mejor bajar. Tu salud es lo primero.","It’s better to go down. Your health comes first.",0,1],
+ ["¿Tienes frío en las manos o en los pies?","Are your hands or feet cold?",0,1],
+ ["Revisa tu equipo.","Check your gear.",1,2],
+ ["Ponte los crampones.","Put on your crampons.",0,2],
+ ["Ajusta bien el arnés.","Adjust the harness well.",0,2],
+ ["Ponte el casco y la linterna.","Put on your helmet and headlamp.",0,2],
+ ["Abrígate bien, hace mucho frío.","Wrap up well, it’s very cold.",0,2],
+ ["Lleva agua y algo de comer.","Take water and something to eat.",1,2],
+ ["Deja la mochila grande aquí.","Leave the big backpack here.",0,2],
+ ["Ponte las gafas, el sol es fuerte.","Put on your sunglasses, the sun is strong.",0,2],
+ ["Nos levantamos a las doce y media de la noche.","We get up at half past midnight.",0,3],
+ ["Salimos a la una de la madrugada.","We leave at one in the early morning.",0,3],
+ ["Son unas cinco horas hasta la cumbre.","It’s about five hours to the summit.",0,3],
+ ["Llegamos a la cumbre al amanecer.","We reach the summit at sunrise.",0,3],
+ ["Descansamos cinco minutos.","We’ll rest for five minutes.",1,3],
+ ["Falta poco.","It’s not far now.",1,3],
+ ["Hoy practicamos con los crampones y el piolet.","Today we practise with the crampons and ice axe.",0,3],
+ ["Si el clima está malo, no subimos.","If the weather is bad, we don’t go up.",0,3],
+ ["Hay mucho viento arriba.","There’s a lot of wind up there.",1,3],
+ ["Tenemos que bajar ya.","We have to go down now.",0,3],
+ ["¡Felicitaciones! ¡Llegamos a la cumbre!","Congratulations! We made the summit!",0,3],
+ ["Cenamos temprano y nos acostamos.","We eat early and go to bed.",0,3],
+ ["Estoy bien.","I’m fine.",1,4],
+ ["Entendido.","Understood.",1,4],
+ ["No entiendo. ¿Puedes repetir, por favor?","I don’t understand. Can you repeat, please?",1,4],
+ ["Más despacio, por favor.","More slowly, please.",1,4],
+ ["Me duele la cabeza.","I have a headache.",1,4],
+ ["Tengo frío en las manos.","My hands are cold.",1,4],
+ ["Tengo mareo y náuseas.","I feel dizzy and nauseous.",0,4],
+ ["Necesito descansar un momento.","I need to rest a moment.",1,4],
+ ["Necesito agua.","I need water.",1,4],
+ ["Estoy muy cansado.","I’m very tired.",1,4],
+ ["¿Cuánto falta para la cumbre?","How much is left to the summit?",1,4],
+ ["¿A qué hora salimos?","What time do we leave?",1,4],
+ ["Quiero seguir.","I want to carry on.",1,4],
+ ["No puedo más.","I can’t go on.",1,4],
+ ["Necesito ir al baño.","I need to go to the toilet.",1,4]
+ ],
+ dlg:[
+ ["w","Buenos días. ¿Cómo dormiste? ¿Cómo te sientes?","Good morning. How did you sleep? How do you feel?"],
+ ["y","Bien, pero me duele un poco la cabeza.","Fine, but my head hurts a little.","cabeza",["cuerda","nieve"]],
+ ["w","Es normal por la altura. Toma agua y respira hondo.","That’s normal because of the altitude. Drink water and breathe deeply."],
+ ["y","Está bien. ¿A qué hora salimos?","OK. What time do we leave?","hora",["bota","nieve"]],
+ ["w","A la una de la madrugada. Ponte los crampones y el casco. Pisa donde piso yo.","At one in the early morning. Put on your crampons and helmet. Step where I step."],
+ ["y","Entendido. Tengo mucho frío en las manos.","Understood. My hands are very cold.","manos",["cumbre","cena"]],
+ ["w","Abrígate bien y ponte los guantes. Descansamos cinco minutos aquí.","Wrap up well and put your gloves on. We rest five minutes here."],
+ ["y","Gracias. Necesito agua.","Thanks. I need water.","agua",["cuerda","casco"]],
+ ["w","Toma, poco a poco. ¿Puedes seguir?","Here, little by little. Can you carry on?"],
+ ["y","Sí, quiero seguir. ¿Cuánto falta para la cumbre?","Yes, I want to carry on. How much is left to the summit?","falta",["pisa","clava"]],
+ ["w","Falta poco. Dos horas. Cuidado con la grieta. Agarra la cuerda.","Not far. Two hours. Careful of the crevasse. Hold the rope."],
+ ["y","No entiendo. ¿Puedes repetir, más despacio?","I don’t understand. Can you repeat it, more slowly?","despacio",["rápido","pronto"]],
+ ["w","Cuidado con la grieta. Agarra la cuerda con las dos manos.","Careful of the crevasse. Hold the rope with both hands."],
+ ["y","Entendido. Estoy bien, voy despacio.","Understood. I’m fine, I’m going slowly.","bien",["frío","mal"]],
+ ["w","¡Muy bien! ¡Llegamos a la cumbre! ¡Felicitaciones!","Very good! We made the summit! Congratulations!"]
+ ],
+ talk:{t:"En la montaña",en:"On Huayna Potosí with a guide",you:"a climber on a three-day Huayna Potosí trip",w:"a Bolivian mountain guide who gives short, direct instructions",
+  custom:"The learner is a climber on a three-day Huayna Potosí trip (training on the glacier, high camp, then the summit push at night). You play their Bolivian mountain guide. Speak the way a real guide does: short, direct commands (Pisa donde piso yo, Agarra la cuerda, Respira hondo, Descansamos cinco minutos), questions about how they feel, and plans for times and weather. The learner practises understanding you and answering simply. Keep your Spanish slow and clear. In a blind session add one surprise, such as the weather turning bad or the learner reporting a headache and dizziness, and react like a careful guide.",
+  focus:"Vocabulary to work in naturally: el piolet, los crampones, la cuerda, la grieta, el soroche, respirar, descansar, bajar, la cumbre, el amanecer, falta poco"}
+});
+
 // ---------- Scenarios: state ----------
 ST.scn=ST.scn||{}; ["w","p","log"].forEach(k=>{ST.scn[k]=ST.scn[k]||{}});
 const SC_IV=[0,1,2,4,8,16];
@@ -6338,11 +6537,14 @@ const scCredits=p=>{ const rows=p.words.map(w=>[w,SCPH[scSlug(w)]]).filter(x=>x[
 const scPic=(w,c)=>{ const k=SCPH[scSlug(w)], u=w[8]||(k?SCBASE+"img/scn/"+k.f:""), ic=si(w[2],c);
   return u?`<img class="sc-img" src="${esc(u)}" alt="" loading="lazy" data-f="${esc(ic)}" onerror="this.outerHTML=this.dataset.f">`:ic };
 const SC={pack:null,en:true};
+const scEl=p=>p.lgroups?p.phr.map((x,i)=>i).filter(i=>p.lgroups.includes(p.phr[i][3])):[];
 function scStats(p){
   const ps=scPS(p.id); let seen=0,known=0; p.words.forEach(w=>{const x=scW(p,w); if(x){seen++; if(x.b>=3) known++}});
   const ph=Object.keys(ps.ph).length, dl=p.dlg.filter(l=>l[3]).length, due=p.words.filter(w=>{const x=scW(p,w); return x&&x.d<=scDay()}).length;
-  const pct=(known/p.words.length*.45+ph/p.phr.length*.2+(ps.dlg?Math.min(1,ps.dlg/dl):0)*.15+Math.min(1,ps.talk/2)*.2);
-  return {seen,known,ph,dl,due,pct:Math.min(1,pct),dlg:ps.dlg||0,talk:ps.talk||0};
+  const el=scEl(p), lh=el.filter(i=>(ps.ls||{})[i]>0).length;
+  const pct=p.lgroups?(known/p.words.length*.35+ph/p.phr.length*.15+(ps.dlg?Math.min(1,ps.dlg/dl):0)*.1+Math.min(1,ps.talk/2)*.15+lh/el.length*.25)
+    :(known/p.words.length*.45+ph/p.phr.length*.2+(ps.dlg?Math.min(1,ps.dlg/dl):0)*.15+Math.min(1,ps.talk/2)*.2);
+  return {seen,known,ph,dl,due,lh,ln:el.length,pct:Math.min(1,pct),dlg:ps.dlg||0,talk:ps.talk||0};
 }
 function scCount(n){ const t=todayKey(); ST.scn.log[t]=(ST.scn.log[t]||0)+n }
 // act on pointerdown so the keyboard stays up and the first tap counts
@@ -6355,7 +6557,7 @@ function scChrome(){
   const s=screen, p=SC.pack;
   $("backBtn").hidden=false; $("backBtn").textContent=s==="scn"?"‹ "+rootName:s==="scp"?"‹ Scenarios":"‹ "+(p?p.t:"Back");
   $("quit").hidden=true; $("openRules").hidden=true; $("openSettings").hidden=true; $("score").textContent="";
-  $("title").textContent=s==="scn"?"Scenarios":s==="scp"?(p?p.t:"Scenario"):s==="scw"?"Picture words":s==="scc"?"New words":s==="scq"?"Picture quiz":s==="scr"?"Key phrases":s==="scd"?"Dialogue":"Scenarios";
+  $("title").textContent=s==="scn"?"Scenarios":s==="scp"?(p?p.t:"Scenario"):s==="scw"?"Picture words":s==="scc"?"New words":s==="scq"?"Picture quiz":s==="scr"?"Key phrases":s==="scd"?"Dialogue":s==="scl"?"Listen and understand":"Scenarios";
   $("progress").hidden=true;
 }
 function scBar(n,total){ const pr=$("progress"); pr.hidden=false; pr.style.setProperty("--cc","#B0562A"); pr.innerHTML=`<span class="p-v" style="flex:1"><i style="width:${total?Math.min(100,n/total*100):0}%"></i></span>` }
@@ -6371,8 +6573,8 @@ const scEn=()=>`<button type="button" class="sc-chip" id="scEn" aria-pressed="${
 // ---------- hub ----------
 const SC_SOON=[["Airport and flying","plane"],["Bus, train and taxi","bus"],["Hairdresser and barber","scissors"],["At work","work"],["Hotel and Airbnb","hotel"],["Doctor and pharmacy","pill"],["Shopping for clothes","bag"],["Small talk and new friends","chat"]];
 function scHomeHTML(){
-  const p=SCN_PACKS[0], st=scStats(p);
-  return `<button type="button" class="sc-card" id="scHome"><span class="sc-ic">${si("plate")}</span><span class="sc-tx"><b>Scenarios</b><small>Words with pictures, phrases and role-plays for real situations${st.seen?` · ${st.known} words known`:""}</small></span><span class="sc-go">›</span></button>`;
+  const known=SCN_PACKS.reduce((a,p)=>a+scStats(p).known,0);
+  return `<button type="button" class="sc-card" id="scHome"><span class="sc-ic">${si("plate")}</span><span class="sc-tx"><b>Scenarios</b><small>Words with pictures, phrases and role-plays for real situations${known?` · ${known} words known`:""}</small></span><span class="sc-go">›</span></button>`;
 }
 function renderScn(){
   scLoadPhotos();
@@ -6394,6 +6596,7 @@ function scOpen(id){
     <div class="sc-prog"><div class="sc-bar"><i style="width:${Math.round(st.pct*100)}%"></i></div><small>${Math.round(st.pct*100)}% of this scenario</small></div>
     <div class="sc-list">
      ${step("w","words","Picture words",`${st.seen} of ${p.words.length} met · ${st.known} known`,st.known>=p.words.length)}
+     ${p.lgroups?step("l","ear","Listen and understand",`${st.lh} of ${st.ln} understood`,st.lh>=st.ln):""}
      ${step("r","mic","Key phrases",`${st.ph} of ${p.phr.length} said out loud`,st.ph>=p.phr.length)}
      ${step("q","quiz","Picture quiz",st.seen<4?"Meet a few words first":st.due?`${st.due} to review today`:"All caught up · practise anyway",false)}
      ${step("d","dlg","Dialogue",st.dlg?`Best ${st.dlg} of ${st.dl} gaps`:"Listen, then fill the gaps",st.dlg>=st.dl)}
@@ -6404,7 +6607,7 @@ function scOpen(id){
     const b=e.target.closest("[data-k]"), t=e.target.closest("[data-talk]");
     if(t){haptic(8); scTalk(p.id,t.dataset.talk==="1"); return}
     if(!b) return; haptic(8); const k=b.dataset.k;
-    if(k==="w") scGrid(p.id); else if(k==="r") scPhrases(p.id); else if(k==="q") scQuizStart(p.id); else if(k==="d") scDialogue(p.id);
+    if(k==="w") scGrid(p.id); else if(k==="r") scPhrases(p.id); else if(k==="q") scQuizStart(p.id); else if(k==="d") scDialogue(p.id); else if(k==="l") scListen(p.id);
   };
 }
 // ---------- picture words: grid + cards ----------
@@ -6521,6 +6724,36 @@ function scPhrases(id){
     });
   });
 }
+// ---------- listen and understand ----------
+const SCL={q:[],k:0,n:0,ok:0,ans:false,wrong:false,xp:null};
+function scListen(id){
+  const p=scP(id); SC.pack=p; const ps=scPS(id); ps.ls=ps.ls||{}; const el=scEl(p);
+  const pick=scShuf(el.filter(i=>!ps.ls[i])).concat(scShuf(el.filter(i=>ps.ls[i]))).slice(0,10);
+  SCL.q=scShuf(pick).map(i=>{ const others=scShuf(el.filter(j=>j!==i&&p.phr[j][1]!==p.phr[i][1])).slice(0,2); return {i,o:scShuf([i,...others])} });
+  Object.assign(SCL,{k:0,n:SCL.q.length,ok:0,ans:false,wrong:false,xp:null}); scLShow();
+}
+function scLShow(){
+  const p=SC.pack, q=SCL.q[SCL.k]; if(!q) return scLEnd();
+  scBase("scl"); scChrome(); scBar(SCL.k,SCL.n); SCL.ans=false; SCL.wrong=false; const ph=p.phr[q.i], ps=scPS(p.id); ps.ls=ps.ls||{};
+  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-qb"><div class="sc-hear">${spkBtn(ph[0],"sc-bigspk")}</div><p class="sc-ask">Listen. What does it mean?</p><div class="sc-opts three">${q.o.map(j=>`<button type="button" class="sc-opt" data-j="${j}">${esc(p.phr[j][1])}</button>`).join("")}</div></div><div class="sc-fbk" id="scFb"></div></div>`;
+  setTimeout(()=>speak(ph[0]),80);
+  $("drill").querySelectorAll(".sc-opt").forEach(b=>scTap(b,()=>{
+    if(SCL.ans) return; const ok=+b.dataset.j===q.i; haptic(ok?10:25);
+    if(!ok){ SCL.wrong=true; b.classList.add("sc-no"); b.disabled=true; return }
+    SCL.ans=true; b.classList.add("sc-ok"); $("drill").querySelectorAll(".sc-opt").forEach(x=>x.disabled=true);
+    if(!SCL.wrong){ SCL.ok++; ps.ls[q.i]=(ps.ls[q.i]||0)+1; scCount(1); scSave() }
+    $("scFb").innerHTML=`<div class="sc-r ${SCL.wrong?"sc-rno":"sc-rok"}"><b>${SCL.wrong?"Got it in the end":"Correct"}</b> <span>${esc(ph[0])}</span>${spkBtn(ph[0],"sm")}<p><i>${esc(ph[1])}</i></p></div>`;
+    const more=SCL.k<SCL.q.length-1; $("actions").innerHTML=`<button type="button" class="grow" id="scGo">${more?"Next":"Finish"}</button>`;
+    scTap($("scGo"),()=>{SCL.k++; scLShow()});
+  }));
+}
+function scLEnd(){
+  const p=SC.pack, st=scStats(p); scBase("scl"); scChrome(); scBar(1,1);
+  const xp=SCL.xp||(SCL.xp=xpAward([["Listening",SCL.ok*2]]));
+  $("drill").innerHTML=`<div class="sc">${xpStrip(xp)}<div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${SCL.ok}/${SCL.n}</div><p class="sub">Understood first time</p><p class="sc-nt" style="margin-top:8px">${st.lh} of ${st.ln} guide phrases understood so far.</p></div></div>`;
+  $("actions").innerHTML=`<button type="button" class="ghost" id="scBk">Back</button><button type="button" class="grow" id="scAg">Another round</button>`;
+  $("scBk").onclick=()=>scOpen(p.id); $("scAg").onclick=()=>scListen(p.id);
+}
 // ---------- dialogue ----------
 const SCD={i:0,first:0,gaps:0,wrong:false};
 function scDialogue(id){
@@ -6534,7 +6767,7 @@ function scDlgShow(){
   const shown=L.slice(0,i).map((l,j)=>bub(l,j,false)).join("");
   const gapNow=line&&line[3]&&true, cur=line?bub(line,i,gapNow):"";
   let opts=""; if(gapNow){ const o=scShuf([line[3],...line[4]]); opts=`<div class="sc-opts three">${o.map(x=>`<button type="button" class="sc-opt" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div>` }
-  $("drill").innerHTML=`<div class="sc sc-dl"><div class="sc-tools"><p class="sub" style="margin:0">You are the guest. Fill the gaps in your lines.</p>${scEn()}</div><div class="sc-chat">${shown}${cur}</div>${opts}</div>`;
+  $("drill").innerHTML=`<div class="sc sc-dl"><div class="sc-tools"><p class="sub" style="margin:0">You are ${p.role||"the guest"}. Fill the gaps in your lines.</p>${scEn()}</div><div class="sc-chat">${shown}${cur}</div>${opts}</div>`;
   $("scEn").onclick=()=>{SC.en=!SC.en; scDlgShow()};
   $("drill").scrollTop=$("drill").scrollHeight;
   if(!line) return scDlgEnd();
@@ -6815,6 +7048,7 @@ renderMenu();
   sp.addEventListener("click",close);
 })();
 </script>
+
 <script>
 /* update check: look for a new version when the app opens and whenever you come back to it, then refresh, only while you are on the main menu */
 if("serviceWorker" in navigator){
