@@ -2735,6 +2735,7 @@ async function recBlob(key){
   const r=await fetch("audio/"+key+".mp3"); if(!r.ok) throw new Error("no clip");
   const u=URL.createObjectURL(await r.blob()); recBlobs.set(key,u); if(recBlobs.size>60){const k0=recBlobs.keys().next().value; URL.revokeObjectURL(recBlobs.get(k0)); recBlobs.delete(k0)} return u;
 }
+let SPR=null; const spRate=()=>SPR||S.rate;
 function recPlay(keys,btn,fallback){
   const run=++recRun; if(!recEl){recEl=new Audio(); recEl.preload="auto"}
   const done=()=>{if(btn) btn.classList.remove("on")};
@@ -2744,7 +2745,7 @@ function recPlay(keys,btn,fallback){
     if(i>=keys.length){done();return}
     try{
       const u=await recBlob(keys[i]); if(run!==recRun) return;
-      recEl.src=u; recEl.playbackRate=S.rate==="slow"?.8:1; recEl.defaultPlaybackRate=recEl.playbackRate;
+      recEl.src=u; recEl.playbackRate=spRate()==="slow"?.8:spRate()==="fast"?1.25:1; recEl.defaultPlaybackRate=recEl.playbackRate;
       recEl.onended=()=>step(i+1); recEl.onerror=()=>{if(run===recRun){done(); if(i===0&&fallback) fallback()}};
       if(keys[i+1]) recBlob(keys[i+1]).catch(()=>{});
       await recEl.play();
@@ -2758,14 +2759,14 @@ function speakDevice(parts,btn){
     if(btn){btn.classList.add("on"); ttsBtn=btn}
     parts.forEach((t,i)=>{
       const u=new SpeechSynthesisUtterance(t); if(!u.text) return;
-      u.lang=v?v.lang:"es-ES"; if(v) u.voice=v; u.rate=S.rate==="slow"?.72:.92; u.pitch=1;
+      u.lang=v?v.lang:"es-ES"; if(v) u.voice=v; u.rate=spRate()==="slow"?.72:spRate()==="fast"?1.2:.92; u.pitch=1;
       if(i===parts.length-1) u.onend=u.onerror=()=>{if(btn) btn.classList.remove("on")};
       speechSynthesis.speak(u);
     });
   }catch(e){}
 }
-function speak(text,btn){
-  if(!text) return;
+function speak(text,btn,rate){
+  if(!text) return; SPR=rate||null;
   if(ttsBtn) ttsBtn.classList.remove("on"); ttsBtn=null; recRun++; if(recEl) try{recEl.pause()}catch(e){}
   if(TTS_OK) try{speechSynthesis.cancel()}catch(e){}
   const parts=ttsSplit(ttsClean(text)); if(!parts.length) return;
@@ -2773,7 +2774,7 @@ function speak(text,btn){
   const dev=()=>{if(TTS_OK) speakDevice(parts,btn)};
   if(recOn()&&keys.every(k=>REC_KEYS.has(k))) recPlay(keys,btn,dev); else dev();
 }
-document.addEventListener("click",e=>{const b=e.target.closest(".spk"); if(!b) return; e.preventDefault(); speak(b.dataset.say,b)},true);
+document.addEventListener("click",e=>{const b=e.target.closest(".spk"); if(!b) return; e.preventDefault(); speak(b.dataset.say,b,b.dataset.rate)},true);
 // iOS only lets speech start from a tap: wake the speech engine on the first one
 document.addEventListener("pointerdown",()=>{if(window.__ttsWoke) return; window.__ttsWoke=1;
   if(TTS_OK) try{const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u)}catch(e){}
@@ -6366,7 +6367,7 @@ Object.assign(SI,{
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'
 });
 SCN_PACKS.unshift({
- id:"huayna", t:"Huayna Potosí", en:"Understanding your mountain guide", ic:"mountain", lv:"A2", lgroups:[0,1,2,3], role:"the climber",
+ id:"huayna", t:"Huayna Potosí", en:"Understanding your mountain guide", ic:"mountain", lv:"A2", lgroups:[0,1,2,3,5], role:"the climber",
  note:"Guides in the Bolivian highlands often have Aymara or Quechua as a first language, so expect short, direct commands and little small talk. “Ya” means “OK, got it”, and “pues” is often added at the end (“vamos, pues”). Soroche is the everyday word for altitude sickness. If you don’t understand, say “Más despacio, por favor” or “¿Puedes repetir?”, and always tell the guide about a headache, dizziness, nausea or numb fingers at once. Times on the trip page are approximate and depend on weather and the group’s pace.",
  groups:["Gear","On the mountain","How you feel","Verbs you will hear","Time and plan"],
  words:[
@@ -6427,7 +6428,7 @@ SCN_PACKS.unshift({
  ["el clima","the weather","cloud","Si el clima está malo, no subimos.","If the weather is bad, we don’t go up.",0,"el tiempo also means weather",4],
  ["la hora","the hour; the time","clock","Ya es hora de salir.","It’s time to leave now.",1,"",4]
  ],
- pgroups:["On the glacier","Altitude and health","Gear and getting ready","Plan and time","Your replies"],
+ pgroups:["On the glacier","Altitude and health","Gear and getting ready","Plan and time","Your replies","Short and fast: how guides really talk"],
  phr:[
  ["¡Cuidado!","Careful! Watch out!",1,0],
  ["Pisa donde piso yo.","Step where I step.",0,0],
@@ -6485,7 +6486,22 @@ SCN_PACKS.unshift({
  ["¿A qué hora salimos?","What time do we leave?",1,4],
  ["Quiero seguir.","I want to carry on.",1,4],
  ["No puedo más.","I can’t go on.",1,4],
- ["Necesito ir al baño.","I need to go to the toilet.",1,4]
+ ["Necesito ir al baño.","I need to go to the toilet.",1,4],
+ ["¡Ojo! Grieta.","Watch out! Crevasse.",0,5],
+ ["Despacio, despacio.","Slowly, slowly.",0,5],
+ ["Aquí no. Más a la izquierda.","Not here. Further left.",0,5],
+ ["Piolet firme. ¡Clava!","Axe firm. Plant it!",0,5],
+ ["Cuerda tensa. No pares.","Rope taut. Don’t stop.",0,5],
+ ["¿Bien? ¿Mareo? ¿Dolor de cabeza?","OK? Dizzy? Headache?",0,5],
+ ["Agua. Toma. Ya.","Water. Drink. Now.",0,5],
+ ["Cinco minutos. Come algo.","Five minutes. Eat something.",0,5],
+ ["Rápido, que viene viento.","Quick, the wind is coming.",0,5],
+ ["Ya casi, ya casi.","Almost there, almost there.",0,5],
+ ["Aquí paramos. Descanso.","We stop here. Break.",0,5],
+ ["Mucha nieve. Cuidado, resbala.","Lots of snow. Careful, it’s slippery.",0,5],
+ ["¿Linterna? Prende la luz.","Headlamp? Turn the light on.",0,5],
+ ["En fila. Todos juntos.","In a line. All together.",0,5],
+ ["Sube, sube, no mires abajo.","Keep going up, don’t look down.",0,5]
  ],
  dlg:[
  ["w","Buenos días. ¿Cómo dormiste? ¿Cómo te sientes?","Good morning. How did you sleep? How do you feel?"],
@@ -6735,8 +6751,11 @@ function scListen(id){
 function scLShow(){
   const p=SC.pack, q=SCL.q[SCL.k]; if(!q) return scLEnd();
   scBase("scl"); scChrome(); scBar(SCL.k,SCL.n); SCL.ans=false; SCL.wrong=false; const ph=p.phr[q.i], ps=scPS(p.id); ps.ls=ps.ls||{};
-  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-qb"><div class="sc-hear">${spkBtn(ph[0],"sc-bigspk")}</div><p class="sc-ask">Listen. What does it mean?</p><div class="sc-opts three">${q.o.map(j=>`<button type="button" class="sc-opt" data-j="${j}">${esc(p.phr[j][1])}</button>`).join("")}</div></div><div class="sc-fbk" id="scFb"></div></div>`;
-  setTimeout(()=>speak(ph[0]),80);
+  const fast=!!ST.scn.fast;
+  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-tools"><p class="sub" style="margin:0">Real guides are quick and clipped.</p><button type="button" class="sc-chip" id="scFast" aria-pressed="${fast}">Guide speed ${fast?"on":"off"}</button></div><div class="sc-qb"><div class="sc-hear">${spkBtn(ph[0],"sc-bigspk")}</div><p class="sc-ask">Listen. What does it mean?</p><div class="sc-opts three">${q.o.map(j=>`<button type="button" class="sc-opt" data-j="${j}">${esc(p.phr[j][1])}</button>`).join("")}</div></div><div class="sc-fbk" id="scFb"></div></div>`;
+  const big=$("drill").querySelector(".sc-bigspk"); if(big) big.dataset.rate=fast?"fast":"";
+  $("scFast").onclick=()=>{ ST.scn.fast=ST.scn.fast?0:1; scSave(); scLShow() };
+  setTimeout(()=>speak(ph[0],null,fast?"fast":null),80);
   $("drill").querySelectorAll(".sc-opt").forEach(b=>scTap(b,()=>{
     if(SCL.ans) return; const ok=+b.dataset.j===q.i; haptic(ok?10:25);
     if(!ok){ SCL.wrong=true; b.classList.add("sc-no"); b.disabled=true; return }
