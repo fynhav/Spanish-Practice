@@ -6568,6 +6568,16 @@ function scTap(el,fn){ if(!el) return; let at=0;
   el.addEventListener("pointerdown",e=>{ if(el.disabled) return; e.preventDefault(); at=Date.now(); fn(e) });
   // a click that follows a touch or mouse press was already handled on pointerdown (and on iOS it can land on a new button drawn under the finger: a ghost click). Only keyboard / script clicks (detail 0) run here.
   el.addEventListener("click",e=>{ e.preventDefault(); if(e.detail>0||Date.now()-at<800) return; if(!el.disabled) fn(e) }) }
+// answer buttons: act on a clean tap (press and release on the same button, finger barely moved), and never within a moment of the screen appearing.
+// Next sits right where the following question's bottom answers appear, so a double-tap on Next used to answer the next question by accident.
+let SCT0=0;
+function scOptTap(b,fn){
+  let dn=null;
+  b.addEventListener("pointerdown",e=>{ dn=b.disabled?null:{x:e.clientX,y:e.clientY} });
+  b.addEventListener("pointerup",e=>{ if(!dn||b.disabled) return; const ok=Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<14; dn=null; if(ok&&Date.now()-SCT0>450) fn(e) });
+  b.addEventListener("pointercancel",()=>{dn=null});
+  b.addEventListener("click",e=>{ e.preventDefault(); if(e.detail>0) return; if(!b.disabled&&Date.now()-SCT0>450) fn(e) });
+}
 // ---------- chrome ----------
 function scChrome(){
   const s=screen, p=SC.pack;
@@ -6587,7 +6597,7 @@ function scBack(){
 // remember where each screen was scrolled, so Back lands on the same spot
 const SCY={}; let SCRS=0;
 function scBase(sc){
-  const d=$("drill"), prev=screen; if(prev&&/^sc/.test(prev)) SCY[prev]=d.scrollTop;
+  const d=$("drill"), prev=screen; SCT0=Date.now(); if(prev&&/^sc/.test(prev)) SCY[prev]=d.scrollTop;
   const y=SCRS&&SCY[sc]||0; SCRS=0;
   screen=sc; d.onclick=null; $("fb").hidden=true; course=null; drillOn=false; chrome(); $("actions").innerHTML=""; d.scrollTop=0;
   if(y){ const go=()=>{d.scrollTop=y}; requestAnimationFrame(go); setTimeout(go,60) }
@@ -6700,14 +6710,14 @@ function scQShow(){
   $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-qb">${body}</div><div class="sc-fbk" id="scFb"></div></div>`;
   if(q.t==="hear") setTimeout(()=>speak(w[0]),80);
   if(q.t==="type"){ const inp=$("scIn"); scTap($("scChk"),()=>scAnswer(inp.value)); inp.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault(); scAnswer(inp.value)} }; setTimeout(()=>{try{inp.focus()}catch(e){}},120) }
-  else $("drill").querySelectorAll(".sc-opt").forEach(b=>scTap(b,()=>scAnswer(+b.dataset.i)));
+  else $("drill").querySelectorAll(".sc-opt").forEach(b=>scOptTap(b,()=>scAnswer(+b.dataset.i)));
 }
 function scAnswer(v){
   if(SCQ.ans) return; const p=SC.pack, q=SCQ.q[SCQ.i], w=q.w; let ok;
   if(q.t==="type"){ const a=scNorm(v); if(!a) return; const full=scNorm(w[0]), bare=full.replace(/^(el|la|las|los) /,""); ok=a===full||a===bare }
   else ok=q.o[v]===w;
   SCQ.ans=true; haptic(ok?10:25);
-  if(!ok&&!q.tries) SCQ.miss.push([w[0],q.t==="type"?String(v).trim():q.o[v][0]]);
+  if(!ok&&!q.tries) SCQ.miss.push([w[0],q.t==="type"?String(v).trim():q.o[v][0],Math.round((Date.now()-SCT0)/100)/10]);
   if(q.t==="type"){ const inp=$("scIn"); inp.disabled=true; inp.classList.add(ok?"sc-ok":"sc-no"); $("scChk").disabled=true }
   else $("drill").querySelectorAll(".sc-opt").forEach((b,i)=>{ b.disabled=true; if(q.o[i]===w) b.classList.add("sc-ok"); else if(i===v) b.classList.add("sc-no") });
   // grade the word
@@ -6726,7 +6736,7 @@ function scQEnd(){
   const learned=p.words.filter(w=>scKnown(p,w)).length, first=SCQ.first;
   const ids=new Set(SCQ.q.map(x=>x.w[0])).size;
   const xp=SCQ.xp||(SCQ.xp=xpAward([["Scenario words",first*2]]));
-  $("drill").innerHTML=`<div class="sc">${xpStrip(xp)}<div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${first}/${ids}</div><p class="sub">Right first time</p><p class="sc-nt" style="margin-top:8px">${learned} of ${p.words.length} words known in this scenario.</p></div>${SCQ.miss.length?`<div class="vcard"><p class="label" style="margin:0 0 6px">Missed first time</p>${SCQ.miss.map(m=>`<p class="sc-nt" style="margin:0 0 4px"><b>${esc(m[0])}</b> · you chose “${esc(m[1])}”</p>`).join("")}</div>`:""}</div>`;
+  $("drill").innerHTML=`<div class="sc">${xpStrip(xp)}<div class="vcard" style="text-align:center"><div class="vscore" style="color:var(--sn)">${first}/${ids}</div><p class="sub">Right first time</p><p class="sc-nt" style="margin-top:8px">${learned} of ${p.words.length} words known in this scenario.</p></div>${SCQ.miss.length?`<div class="vcard"><p class="label" style="margin:0 0 6px">Missed first time</p>${SCQ.miss.map(m=>`<p class="sc-nt" style="margin:0 0 4px"><b>${esc(m[0])}</b> · you chose “${esc(m[1])}” after ${m[2]} s</p>`).join("")}</div>`:""}</div>`;
   $("actions").innerHTML=`<button type="button" class="ghost" id="scBk">Back</button><button type="button" class="grow" id="scAg">Another round</button>`;
   scTap($("scBk"),()=>scOpen(p.id)); scTap($("scAg"),()=>scQuizStart(p.id));
 }
@@ -6764,7 +6774,7 @@ function scLShow(){
   const big=$("drill").querySelector(".sc-bigspk"); if(big) big.dataset.rate=fast?"fast":"";
   $("scFast").onclick=()=>{ ST.scn.fast=ST.scn.fast?0:1; scSave(); scLShow() };
   setTimeout(()=>speak(ph[0],null,fast?"fast":null),80);
-  $("drill").querySelectorAll(".sc-opt").forEach(b=>scTap(b,()=>{
+  $("drill").querySelectorAll(".sc-opt").forEach(b=>scOptTap(b,()=>{
     if(SCL.ans) return; const ok=+b.dataset.j===q.i; haptic(ok?10:25);
     if(!ok){ SCL.wrong=true; b.classList.add("sc-no"); b.disabled=true; return }
     SCL.ans=true; b.classList.add("sc-ok"); $("drill").querySelectorAll(".sc-opt").forEach(x=>x.disabled=true);
@@ -6800,7 +6810,7 @@ function scDlgShow(){
   if(!line) return scDlgEnd();
   if(gapNow){
     SCD.wrong=false;
-    $("drill").querySelectorAll(".sc-opt").forEach(b=>scTap(b,()=>{
+    $("drill").querySelectorAll(".sc-opt").forEach(b=>scOptTap(b,()=>{
       const ok=b.dataset.w===line[3]; haptic(ok?10:25);
       if(ok){ if(!SCD.wrong) SCD.first++; SCD.gaps++; b.classList.add("sc-ok"); $("drill").querySelectorAll(".sc-opt").forEach(x=>x.disabled=true); speak(line[1]); scCount(1);
         const g=$("drill").querySelector(".sc-gap"); if(g){g.textContent=line[3]; g.classList.add("sc-filled")}
