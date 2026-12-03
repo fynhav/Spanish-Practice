@@ -6597,8 +6597,8 @@ function scLoadPhotos(){
 const scCredits=p=>{ const rows=p.words.map(w=>[w,SCPH[scSlug(w)]]).filter(x=>x[1]); if(!rows.length) return "";
   const src=[...new Set(rows.map(x=>x[1].s||"Pexels"))].join(" and ");
   return `<details class="sc-cr"><summary>Photos from ${esc(src)} · credits</summary><ul>${rows.map(([w,m])=>`<li><b>${esc(w[0])}</b> ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">photo</a>`:"photo"}${m.by?" by "+esc(m.by):""}${m.l?" · "+esc(m.l):""}</li>`).join("")}</ul></details>` };
-const scPic=(w,c)=>{ const k=SCPH[scSlug(w)], u=w[8]||(k?SCBASE+"img/scn/"+k.f:""), ic=si(w[2],c);
-  return u?`<img class="sc-img" src="${esc(u)}" alt="" loading="lazy" data-f="${esc(ic)}" onerror="this.outerHTML=this.dataset.f">`:ic };
+const scPic=(w,c)=>{ const k=SCPH[scSlug(w)], u=w[8]||(k?SCBASE+"img/scn/"+k.f:""), ic=si(w[2],c), at=k&&k.p&&!w[8]?` style="object-position:${esc(k.p)}"`:"";
+  return u?`<img class="sc-img" src="${esc(u)}" alt="" loading="lazy"${at} data-f="${esc(ic)}" onerror="this.outerHTML=this.dataset.f">`:ic };
 const SC={pack:null,en:true};
 const scEl=p=>p.lgroups?p.phr.map((x,i)=>i).filter(i=>p.lgroups.includes(p.phr[i][3])):[];
 function scStats(p){
