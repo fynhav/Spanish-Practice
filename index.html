@@ -6571,6 +6571,8 @@ function scTap(el,fn){ if(!el) return; let at=0;
 // answer buttons: act on a clean tap (press and release on the same button, finger barely moved), and never within a moment of the screen appearing.
 // Next sits right where the following question's bottom answers appear, so a double-tap on Next used to answer the next question by accident.
 let SCT0=0;
+// keeps the bar where Next will appear, so answering doesn't shrink the screen and push everything up
+const scHold=()=>{ $("actions").innerHTML='<button type="button" class="grow" disabled aria-hidden="true" tabindex="-1" style="visibility:hidden">Next</button>' };
 // a Next/Continue button that only works once: after it fires the screen changes, so a repeat press of the old button is ignored
 function scOnce(el,fn){ const tok=SCT0; scTap(el,()=>{ if(SCT0!==tok) return; fn() }) }
 function scOptTap(b,fn){
@@ -6715,7 +6717,8 @@ function scQShow(){
   }else{
     body=`<div class="sc-pic">${scPic(w)}</div><p class="sc-ask">${esc(w[1])}</p><div class="sc-type"><input id="scIn" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type it in Spanish"><button type="button" id="scChk">Check</button></div>`;
   }
-  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-qb">${body}</div><div class="sc-fbk" id="scFb"></div></div>`;
+  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-fbk" id="scFb"></div><div class="sc-qb">${body}</div></div>`;
+  if(q.t!=="type") scHold();
   if(q.t==="hear") setTimeout(()=>speak(w[0]),80);
   if(q.t==="type"){ const inp=$("scIn"); scTap($("scChk"),()=>scAnswer(inp.value)); inp.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault(); scAnswer(inp.value)} }; setTimeout(()=>{try{inp.focus()}catch(e){}},120) }
   else $("drill").querySelectorAll(".sc-opt").forEach(b=>scOptTap(b,()=>scAnswer(+b.dataset.i)));
@@ -6778,8 +6781,8 @@ function scLShow(){
   const p=SC.pack, q=SCL.q[SCL.k]; if(!q) return scLEnd();
   scBase("scl"); scChrome(); scBar(SCL.k,SCL.n); SCL.ans=false; SCL.wrong=false; const ph=p.phr[q.i], ps=scPS(p.id); ps.ls=ps.ls||{};
   const fast=!!ST.scn.fast;
-  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-tools"><p class="sub" style="margin:0">Real guides are quick and clipped.</p><button type="button" class="sc-chip" id="scFast" aria-pressed="${fast}">Guide speed ${fast?"on":"off"}</button></div><div class="sc-qb"><div class="sc-hear">${spkBtn(ph[0],"sc-bigspk")}</div><p class="sc-ask">Listen. What does it mean?</p><div class="sc-opts three">${q.o.map(j=>`<button type="button" class="sc-opt" data-j="${j}">${esc(p.phr[j][1])}</button>`).join("")}</div></div><div class="sc-fbk" id="scFb"></div></div>`;
-  const big=$("drill").querySelector(".sc-bigspk"); if(big) big.dataset.rate=fast?"fast":"";
+  $("drill").innerHTML=`<div class="sc sc-q"><div class="sc-tools"><p class="sub" style="margin:0">Real guides are quick and clipped.</p><button type="button" class="sc-chip" id="scFast" aria-pressed="${fast}">Guide speed ${fast?"on":"off"}</button></div><div class="sc-fbk" id="scFb"></div><div class="sc-qb"><div class="sc-hear">${spkBtn(ph[0],"sc-bigspk")}</div><p class="sc-ask">Listen. What does it mean?</p><div class="sc-opts three">${q.o.map(j=>`<button type="button" class="sc-opt" data-j="${j}">${esc(p.phr[j][1])}</button>`).join("")}</div></div></div>`;
+  scHold(); const big=$("drill").querySelector(".sc-bigspk"); if(big) big.dataset.rate=fast?"fast":"";
   $("scFast").onclick=()=>{ ST.scn.fast=ST.scn.fast?0:1; scSave(); scLShow() };
   setTimeout(()=>speak(ph[0],null,fast?"fast":null),80);
   $("drill").querySelectorAll(".sc-opt").forEach(b=>scOptTap(b,()=>{
@@ -6814,8 +6817,8 @@ function scDlgShow(){
   let opts=""; if(gapNow){ const o=scShuf([line[3],...line[4]]); opts=`<div class="sc-opts three">${o.map(x=>`<button type="button" class="sc-opt" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div>` }
   $("drill").innerHTML=`<div class="sc sc-dl"><div class="sc-tools"><p class="sub" style="margin:0">You are ${p.role||"the guest"}. Fill the gaps in your lines.</p>${scEn()}</div><div class="sc-chat">${shown}${cur}</div>${opts}</div>`;
   $("scEn").onclick=()=>{SC.en=!SC.en; scDlgShow()};
-  $("drill").scrollTop=$("drill").scrollHeight;
   if(!line) return scDlgEnd();
+  scHold();   // reserve the button bar first so the chat can scroll to the true bottom
   if(gapNow){
     SCD.wrong=false;
     $("drill").querySelectorAll(".sc-opt").forEach(b=>scOptTap(b,()=>{
@@ -6829,6 +6832,7 @@ function scDlgShow(){
     const hasNext=i<L.length-1; $("actions").innerHTML=`<button type="button" class="grow" id="scGo">${hasNext?"Continue":"Finish"}</button>`;
     scOnce($("scGo"),()=>{SCD.i++; scDlgShow()}); setTimeout(()=>speak(line[1]),80);
   }
+  $("drill").scrollTop=$("drill").scrollHeight;
 }
 function scDlgEnd(){
   const p=SC.pack, ps=scPS(p.id), total=p.dlg.filter(l=>l[3]).length; if(SCD.first>(ps.dlg||0)){ ps.dlg=SCD.first; scSave() }
