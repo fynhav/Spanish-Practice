@@ -826,6 +826,12 @@ body.mic-live .vc-mic.on svg{stroke:#fff;color:#fff}
 .sc-tw{font-size:.82rem;font-weight:600;text-align:center;line-height:1.15}
 .sc-tile i{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#D9D0BC}
 .sc-tile[data-s="learning"] i{background:#E0A23A}.sc-tile[data-s="known"] i{background:var(--ok)}
+.sc-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}.sc-lv div{text-align:center}.sc-lv b{display:block;height:7px;border-radius:4px;background:#E3DCCB}.sc-lv .on b{background:#E0A23A}.sc-lv .kn b{background:var(--ok)}
+.sc-lv span{display:block;margin-top:4px;font-size:.72rem;color:var(--muted)}.sc-lv .on span,.sc-lv .kn span{color:var(--ink);font-weight:600}
+.sc-lvn{margin:8px 0 0;font-size:.85rem;color:var(--muted);text-align:center}
+.sc-how{padding:10px 14px}.sc-how summary{cursor:pointer;font-weight:600;font-size:.95rem;list-style:none}.sc-how summary::after{content:" ▾";color:var(--muted)}.sc-how[open] summary::after{content:" ▴"}
+.sc-how ol{margin:10px 0 6px;padding-left:20px;font-size:.9rem;line-height:1.45}.sc-how li{margin-bottom:4px}.sc-how p{margin:6px 0 0;font-size:.85rem;color:var(--muted);line-height:1.45}
+.sc-sum{margin:0;font-size:.85rem;color:var(--muted)}
 .sc-d0{color:#9A9078}.sc-d1{color:#B98318}.sc-d2{color:var(--ok)}
 /* cards + quiz */
 .sc-cv,.sc-q{align-items:stretch}
@@ -6656,10 +6662,24 @@ function scGrid(id){
   const tile=(w,i)=>`<button type="button" class="sc-tile" data-i="${i}" data-s="${state(w)}"><span class="sc-tp">${scPic(w)}</span><span class="sc-tw">${esc(w[0])}</span><i></i></button>`;
   $("drill").innerHTML=`<div class="sc">
     <p class="sub" style="margin:0">Tap a picture to see the word. Dots: <b class="sc-d0">new</b> · <b class="sc-d1">learning</b> · <b class="sc-d2">known</b></p>
+    <p class="sc-sum">${(()=>{const st=scStats(p), kn=st.known, ln=st.seen-st.known; return `${p.words.length-st.seen} new · ${ln} learning · ${kn} known · ${st.due} due now`})()}</p>
+    <details class="vcard sc-how"><summary>How a word becomes known</summary>
+      <ol><li><b>Meet it:</b> open its card. It starts as <b class="sc-d1">learning</b>.</li><li><b>Right on 3 different days:</b> get it right in a quiz today, again about a day later, and again a couple of days after that.</li><li>The third right answer makes it <b class="sc-d2">known</b>. Quizzes get harder as it rises: pick the word, then hear and tap the picture, then type it.</li></ol>
+      <p>Right answers only count once the word is due, so repeating it the same day doesn’t move it up. A wrong answer sends it back a step and it is asked again today. Known words still come back for a check after 4, 8, then 16 days.</p></details>
     ${p.groups.map((g,gi)=>`<div><p class="label" style="margin:0 0 8px">${g}</p><div class="sc-grid">${p.words.map((w,i)=>w[7]===gi?tile(w,i):"").join("")}</div></div>`).join("")}</div>`;
   $("drill").onclick=e=>{const b=e.target.closest(".sc-tile"); if(!b) return; haptic(8); scCards(id,[+b.dataset.i],"grid")};
   $("actions").innerHTML=next.length?`<button type="button" class="grow" id="scNext">Learn the next ${next.length}</button>`:`<button type="button" class="ghost grow" id="scAll">Review everything</button>`;
   if(next.length) $("scNext").onclick=()=>scCards(id,next,"grid",true); else $("scAll").onclick=()=>scQuizStart(id);
+}
+// where a word is on its way to "known": met -> right on 3 different days
+function scLvHTML(p,w){
+  const x=scW(p,w), b=x?x.b:-1, t=scDay(), n=Math.min(b,3)+1, lab=["Met it","Right once","Right twice","Known"];
+  const seg=lab.map((l,i)=>`<div class="${i<n?(b>=3&&i===3?"kn":"on"):""}"><b></b><span>${l}</span></div>`).join("");
+  let note;
+  if(!x) note="New word";
+  else{ const d=x.d-t, when=d<=0?"now":d===1?"tomorrow":"in "+d+" days";
+    note=b>=3?`Known. Next check ${when}.`:d<=0?"Due now: get it right in a quiz to move up.":`Next step ${when}. Same-day repeats don’t count.`; }
+  return `<div class="vcard" style="padding:12px 14px"><div class="sc-lv">${seg}</div><p class="sc-lvn">${note}</p></div>`;
 }
 function scCards(id,idx,back,quiz){
   const p=scP(id); SC.pack=p; Object.assign(SCC,{id,idx,i:0,back:back||"",quiz:!!quiz}); scCardShow(true);
@@ -6672,7 +6692,7 @@ function scCardShow(say){
     <div class="sc-wd"><span class="sc-es">${esc(w[0])}</span>${spkBtn(w[0])}</div>
     <p class="sc-en">${esc(w[1])}</p>
     ${w[6]?`<p class="sc-reg">${esc(w[6])}</p>`:""}
-    <div class="vcard sc-ex"><div class="sc-exl"><p class="sc-exes">${esc(w[3])}</p>${spkBtn(w[3],"sm")}</div><p class="sc-exen">${esc(w[4])}</p></div></div>`;
+    <div class="vcard sc-ex"><div class="sc-exl"><p class="sc-exes">${esc(w[3])}</p>${spkBtn(w[3],"sm")}</div><p class="sc-exen">${esc(w[4])}</p></div>${scLvHTML(p,w)}</div>`;
   const last=SCC.i===n-1;
   $("actions").innerHTML=`${SCC.i?`<button type="button" class="ghost" id="scPrev">Back</button>`:""}<button type="button" class="grow" id="scFwd">${last?(SCC.quiz?"Quiz me on these":"Done"):"Next"}</button>`;
   if(SCC.i) $("scPrev").onclick=()=>{SCC.i--; scCardShow(true)};
