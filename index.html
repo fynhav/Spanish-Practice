@@ -950,6 +950,9 @@ body.mic-live .vc-mic.on svg{stroke:#fff;color:#fff}
         <button type="button" class="ghost" id="voiceTest" style="margin-top:6px;min-height:40px">Test voice</button>
         <button type="button" class="ghost" id="recDl" hidden style="margin-top:6px;min-height:40px">Download the natural voice for offline use</button><span class="sub" id="recDlNote" hidden></span>
         <span class="sub" id="voiceNote">Spanish is read with the best voice this device allows. (iPhone keeps its Premium voices for itself, so apps like this one only get the basic ones.)</span></div>
+      <div class="setting" id="picSet"><span class="label">Scenario pictures</span>
+        <button type="button" class="ghost" id="picDl" style="min-height:40px">Download the pictures for offline use</button>
+        <span class="sub" id="picDlNote">The pictures are saved to this device when you open the app online (about 2 MB).</span></div>
       <div class="setting"><span class="label">Spanish keyboard</span>
         <span class="sub">When you type, a row of á é í ó ú ñ ¿ ¡ keys appears above the buttons. For the full Spanish keyboard on iPhone: Settings → General → Keyboard → Keyboards → Add New Keyboard → Español, then switch with the 🌐 key. You can also hold a vowel to pick its accent.</span></div>
       <div class="setting"><span class="label">Cloud backup</span><div id="railBox" class="setting" style="gap:8px"></div></div>
@@ -6585,19 +6588,45 @@ const scShuf=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 // ---- optional photos: tools/scn_photos.py downloads pictures into img/scn/ and writes img/scn/manifest.json
 const SCPH={}, scSlug=w=>String(w[0]).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const SCBASE=(/github\.io$|^localhost$|^127\./.test(location.hostname)||location.protocol==="file:")?"":"https://fynhav.github.io/Spanish-Practice/";
-let scPhLoaded=0;
+const scURL=x=>SCBASE+"img/scn/"+x.f+(x.v?"?v="+x.v:"");
+let scPhList=null;
 function scLoadPhotos(){
-  if(scPhLoaded) return; scPhLoaded=1;
-  try{ fetch(SCBASE+"img/scn/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(m=>{
-      if(!m||typeof m!=="object") return; Object.assign(SCPH,m);
-      // keep the pictures for offline use: fetch them once in the background (the service worker saves them)
-      if(Object.keys(m).length&&navigator.onLine) setTimeout(()=>Object.values(m).forEach(x=>{try{fetch(SCBASE+"img/scn/"+x.f).catch(()=>{})}catch(e){}}),1500);
-    }).catch(()=>{}) }catch(e){}
+  if(!scPhList) scPhList=fetch(SCBASE+"img/scn/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(m=>{
+      if(!m||!Object.keys(m).length) throw new Error("no photo list"); return Object.assign(SCPH,m);
+    }).catch(()=>{scPhList=null; return null});
+  return scPhList;
 }
+// ---- keep every picture on the device for offline use (the service worker serves them from this cache)
+const SCPC="practica-photos"; let scKeeping=null;
+const scCanKeep=()=>"caches" in window&&"serviceWorker" in navigator;
+function scKeepPhotos(){
+  if(!scKeeping) scKeeping=(async()=>{
+    const m=await scLoadPhotos(); if(!m) return null;
+    const abs=u=>new URL(u,location.href).href, urls=Object.values(m).map(x=>abs(scURL(x))), list=abs(SCBASE+"img/scn/manifest.json");
+    const c=await caches.open(SCPC), todo=urls.slice(); let ok=0;
+    await c.put(list,new Response(JSON.stringify(m),{headers:{"content-type":"application/json"}}));
+    const worker=async()=>{while(todo.length){const u=todo.pop(); try{ if(!await c.match(u,{ignoreVary:true})){const r=await fetch(u); if(!r.ok) continue; await c.put(u,r)} ok++ }catch(e){}}};
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    // once everything is in, drop pictures the list no longer uses
+    if(ok===urls.length){ const want=new Set([list,...urls]); for(const k of await c.keys()) if(!want.has(k.url)) await c.delete(k) }
+    return {ok,n:urls.length};
+  })().catch(()=>null).finally(()=>{scKeeping=null});
+  return scKeeping;
+}
+async function scPicStatus(){
+  const n=$("picDlNote"), r=await scKeepPhotos();
+  if(n) n.textContent=!r?"The pictures could not be saved yet. Connect to the internet and try again.":r.ok<r.n?`Saved ${r.ok} of ${r.n} pictures. Check your connection and try again.`:`All ${r.n} pictures are saved on this device and work offline.`;
+}
+if(scCanKeep()){
+  // save them by itself shortly after the app opens, and again when the connection comes back
+  window.addEventListener("load",()=>setTimeout(scPicStatus,2500));
+  window.addEventListener("online",scPicStatus);
+  $("picDl").onclick=async()=>{const b=$("picDl"); b.disabled=true; $("picDlNote").textContent="Saving…"; await scPicStatus(); b.disabled=false};
+}else $("picSet").hidden=true;
 const scCredits=p=>{ const rows=p.words.map(w=>[w,SCPH[scSlug(w)]]).filter(x=>x[1]); if(!rows.length) return "";
   const src=[...new Set(rows.map(x=>x[1].s||"Pexels"))].join(" and ");
   return `<details class="sc-cr"><summary>Photos from ${esc(src)} · credits</summary><ul>${rows.map(([w,m])=>`<li><b>${esc(w[0])}</b> ${m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">photo</a>`:"photo"}${m.by?" by "+esc(m.by):""}${m.l?" · "+esc(m.l):""}</li>`).join("")}</ul></details>` };
-const scPic=(w,c)=>{ const k=SCPH[scSlug(w)], u=w[8]||(k?SCBASE+"img/scn/"+k.f:""), ic=si(w[2],c), at=k&&k.p&&!w[8]?` style="object-position:${esc(k.p)}"`:"";
+const scPic=(w,c)=>{ const k=SCPH[scSlug(w)], u=w[8]||(k?scURL(k):""), ic=si(w[2],c), at=k&&k.p&&!w[8]?` style="object-position:${esc(k.p)}"`:"";
   return u?`<img class="sc-img" src="${esc(u)}" alt="" loading="lazy"${at} data-f="${esc(ic)}" onerror="this.outerHTML=this.dataset.f">`:ic };
 const SC={pack:null,en:true};
 const scEl=p=>p.lgroups?p.phr.map((x,i)=>i).filter(i=>p.lgroups.includes(p.phr[i][3])):[];

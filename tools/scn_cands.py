@@ -11,7 +11,7 @@ Photos are shown as squares. If the middle crop would cut the subject off, set i
 
 Every photo keeps its author and licence in img/scn/manifest.json so the app can credit it.
 """
-import html, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
+import hashlib, html, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "img", "scn"); CAND = os.path.join(ROOT, "cand")
 Q = {
@@ -98,11 +98,13 @@ def get(url):
         except Exception as e:
             if k == 4: raise
             time.sleep(25 if "429" in str(e) else 3)
-def shrink(path, width=340):
-    # Commons rounds thumbnails up to 500 px; scale down with sips (built into macOS) to keep the offline app small
+SIDE = 264  # the app shows pictures at 132 px at most, so this is sharp enough and keeps the offline download small
+def shrink(path):
+    # scale the short side down to SIDE with sips (built into macOS); never scales up
     if not shutil.which("sips"): return
-    info = subprocess.run(["sips", "-g", "pixelWidth", path], capture_output=True, text=True, check=True).stdout
-    if int(info.split()[-1]) > width: subprocess.run(["sips", "--resampleWidth", str(width), "-s", "formatOptions", "75", path], capture_output=True, check=True)
+    info = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", path], capture_output=True, text=True, check=True).stdout
+    w, h = [int(x) for x in re.findall(r"pixel(?:Width|Height): (\d+)", info)]
+    if min(w, h) > SIDE: subprocess.run(["sips", "--resampleWidth" if w <= h else "--resampleHeight", str(SIDE), "-s", "formatOptions", "60", path], capture_output=True, check=True)
 def search(q):
     u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
         "gsrsearch": q + " filetype:bitmap", "gsrlimit": 14, "prop": "imageinfo", "iiprop": "url|mime|size|extmetadata", "iiurlwidth": 340,
@@ -129,11 +131,15 @@ if "--pick" in sys.argv:
         # a photo that is already there from the same source is left as it is
         if not (os.path.exists(path) and man.get(slug, {}).get("u") == c["page"]):
             if not LICENCE.match(c["lic"]): sys.exit("licence not allowed: %s %s %s" % (slug, i, c["lic"]))
-            open(path, "wb").write(get(c["thumb"])); shrink(path)
+            open(path, "wb").write(get(c["thumb"]))
             man[slug] = {"f": slug + ".jpg", "by": c["by"], "u": c["page"], "s": "Wikimedia Commons", "l": c["lic"]}
             print("picked", slug, i, c["t"]); time.sleep(0.5)
         if slug in focus: man[slug]["p"] = focus[slug]
         else: man[slug].pop("p", None)
+    # every photo, however it got here: keep it small, and version it so phones re-download one that changed
+    for m in man.values():
+        path = os.path.join(OUT, m["f"]); shrink(path)
+        m["v"] = hashlib.md5(open(path, "rb").read()).hexdigest()[:8]
     json.dump(man, open(mp, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 else:
     os.makedirs(CAND, exist_ok=True)
