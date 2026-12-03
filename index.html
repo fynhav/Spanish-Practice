@@ -6584,7 +6584,7 @@ const scNorm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").
 const scShuf=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]} return a};
 // ---- optional photos: tools/scn_photos.py downloads pictures into img/scn/ and writes img/scn/manifest.json
 const SCPH={}, scSlug=w=>String(w[0]).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const SCBASE=(/github\.io$|^localhost$|^127\./.test(location.hostname)||location.protocol==="file:")?"":"https://fynhav.github.io/spanish-practice/";
+const SCBASE=(/github\.io$|^localhost$|^127\./.test(location.hostname)||location.protocol==="file:")?"":"https://fynhav.github.io/Spanish-Practice/";
 let scPhLoaded=0;
 function scLoadPhotos(){
   if(scPhLoaded) return; scPhLoaded=1;
